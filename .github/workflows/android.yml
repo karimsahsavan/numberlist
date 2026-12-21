@@ -3,7 +3,7 @@ name: Android CI - MDB Smart
 on:
   push:
     branches: [main, master]
-    tags: ["v*"]
+  tags: ["v*"]
   pull_request:
     branches: [main, master]
   workflow_dispatch:
@@ -38,8 +38,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          unzip -q MDBS3.zip -d extracted
-          PROJECT_DIR="extracted/MDBSmartAndroid"
+          unzip -q ShikDialer_White.zip -d extracted
+          PROJECT_DIR="extracted/shik"
           test -f "$PROJECT_DIR/settings.gradle.kts"
           test -f "$PROJECT_DIR/app/build.gradle.kts"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
