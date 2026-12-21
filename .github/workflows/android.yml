@@ -3,7 +3,7 @@ name: Android CI - MDB Smart
 on:
   push:
     branches: [main, master]
-  tags: ["v*"]
+    tags: ["v*"]
   pull_request:
     branches: [main, master]
   workflow_dispatch:
