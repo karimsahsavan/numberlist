@@ -44,22 +44,23 @@ jobs:
           test -f "$PROJECT_DIR/app/build.gradle.kts"
 
           RES="$PROJECT_DIR/app/src/main/res"
+          SRC="$PROJECT_DIR/app/src/main"
           mkdir -p "$RES/drawable"
           if [ -f "$RES/drawable/bg_flash.xml" ]; then
             sed -i 's/#55FFFFD32A/#55FFD32A/g' "$RES/drawable/bg_flash.xml"
           fi
 
-          grep -rhoE '@drawable/[A-Za-z0-9_]+' "$RES" |
-            sed 's#@drawable/##' |
-            sort -u |
-            while read -r name; do
-              if [ ! -f "$RES/drawable/$name.xml" ] && [ ! -f "$RES/drawable-nodpi/$name.webp" ] && [ ! -f "$RES/drawable-nodpi/$name.png" ]; then
-                cat > "$RES/drawable/$name.xml" <<EOF
+          {
+            grep -rhoE '@drawable/[A-Za-z0-9_]+' "$RES" | sed 's#@drawable/##'
+            grep -rhoE 'R\.drawable\.[A-Za-z0-9_]+' "$SRC" | sed 's#R\.drawable\.##'
+          } | sort -u | while read -r name; do
+            if [ -n "$name" ] && [ ! -f "$RES/drawable/$name.xml" ] && [ ! -f "$RES/drawable-nodpi/$name.webp" ] && [ ! -f "$RES/drawable-nodpi/$name.png" ]; then
+              cat > "$RES/drawable/$name.xml" <<EOF
           <?xml version="1.0" encoding="utf-8"?>
           <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M12,2a10,10 0 1,0 0,20a10,10 0 1,0 0,-20z"/></vector>
           EOF
-              fi
-            done
+            fi
+          done
 
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
