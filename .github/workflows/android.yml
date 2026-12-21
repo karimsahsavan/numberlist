@@ -43,29 +43,23 @@ jobs:
           test -f "$PROJECT_DIR/settings.gradle.kts"
           test -f "$PROJECT_DIR/app/build.gradle.kts"
 
-          RES="$PROJECT_DIR/app/src/main/res/drawable"
-          mkdir -p "$RES"
-          sed -i 's/#55FFFFD32A/#55FFD32A/g' "$RES/bg_flash.xml"
+          RES="$PROJECT_DIR/app/src/main/res"
+          mkdir -p "$RES/drawable"
+          if [ -f "$RES/drawable/bg_flash.xml" ]; then
+            sed -i 's/#55FFFFD32A/#55FFD32A/g' "$RES/drawable/bg_flash.xml"
+          fi
 
-          cat > "$RES/bg_option.xml" <<'EOF'
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#22FFFFFF"/><corners android:radius="16dp"/></shape>
-          EOF
-          cat > "$RES/bg_end_call.xml" <<'EOF'
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval"><solid android:color="#FFD32F2F"/></shape>
-          EOF
-          cat > "$RES/bg_reminder_glass.xml" <<'EOF'
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#33000000"/><corners android:radius="18dp"/></shape>
-          EOF
-
-          for name in ic_pause ic_volume_up ic_mic_off ic_note ic_dialpad ic_message ic_call_end ic_calendar ic_delete ic_add ic_search ic_mic; do
-            cat > "$RES/$name.xml" <<'EOF'
+          grep -rhoE '@drawable/[A-Za-z0-9_]+' "$RES" |
+            sed 's/@drawable://' |
+            sort -u |
+            while read -r name; do
+              if [ ! -f "$RES/drawable/$name.xml" ] && [ ! -f "$RES/drawable-nodpi/$name.webp" ] && [ ! -f "$RES/drawable-nodpi/$name.png" ]; then
+                cat > "$RES/drawable/$name.xml" <<EOF
           <?xml version="1.0" encoding="utf-8"?>
           <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M12,2a10,10 0 1,0 0,20a10,10 0 1,0 0,-20z"/></vector>
           EOF
-          done
+              fi
+            done
 
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
