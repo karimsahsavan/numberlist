@@ -50,7 +50,7 @@ jobs:
           fi
 
           grep -rhoE '@drawable/[A-Za-z0-9_]+' "$RES" |
-            sed 's/@drawable://' |
+            sed 's#@drawable/##' |
             sort -u |
             while read -r name; do
               if [ ! -f "$RES/drawable/$name.xml" ] && [ ! -f "$RES/drawable-nodpi/$name.webp" ] && [ ! -f "$RES/drawable-nodpi/$name.png" ]; then
