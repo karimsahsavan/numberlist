@@ -38,9 +38,21 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          unzip -q -o ShikDialer_White.zip -d extracted
-          PROJECT_DIR="extracted/shik"
-          test -f "$PROJECT_DIR/settings.gradle.kts"
+          ZIP="$(find . -maxdepth 2 -type f -iname '*.zip' -not -path './.git/*' -print -quit)"
+          if [ -z "$ZIP" ]; then
+            echo "No ZIP archive found in repository." >&2
+            exit 1
+          fi
+          echo "Extracting project archive: $ZIP"
+          rm -rf extracted
+          unzip -q -o "$ZIP" -d extracted
+
+          SETTINGS="$(find extracted -maxdepth 5 -type f \( -name settings.gradle.kts -o -name settings.gradle \) -print -quit)"
+          if [ -z "$SETTINGS" ]; then
+            echo "Neither settings.gradle nor settings.gradle.kts was found in $ZIP." >&2
+            exit 1
+          fi
+          PROJECT_DIR="$(dirname "$SETTINGS")"
           test -f "$PROJECT_DIR/app/build.gradle.kts"
 
           RES="$PROJECT_DIR/app/src/main/res"
