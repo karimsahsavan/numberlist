@@ -38,7 +38,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          unzip -q MDBSmart-GitHub-Build.zip -d extracted
+          unzip -q MDBS3.zip -d extracted
           PROJECT_DIR="extracted/MDBSmartAndroid"
           test -f "$PROJECT_DIR/settings.gradle.kts"
           test -f "$PROJECT_DIR/app/build.gradle.kts"
