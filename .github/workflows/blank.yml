@@ -36,14 +36,26 @@ jobs:
         with:
           gradle-version: "8.9"
 
+      - name: Locate Gradle project
+        shell: bash
+        run: |
+          ROOT_DIR="$(find . -type f \\( -name settings.gradle -o -name settings.gradle.kts -o -name settings.gradle.dcl \\) -not -path '*/.gradle/*' -printf '%h\\n' | head -n 1)"
+          if [ -z "$ROOT_DIR" ]; then
+            echo "ERROR: Could not find settings.gradle(.kts). Check that the Android project files are committed to this repository."
+            exit 1
+          fi
+          echo "Gradle project found at: $ROOT_DIR"
+          echo "GRADLE_ROOT=$ROOT_DIR" >> "$GITHUB_ENV"
+
       - name: Build debug APK
         run: gradle --no-daemon :app:assembleDebug
+        working-directory: ${{ env.GRADLE_ROOT }}
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: MDBSmart-debug-APK
-          path: app/build/outputs/apk/debug/*.apk
+          path: ${{ env.GRADLE_ROOT }}/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
 
@@ -51,4 +63,4 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: app/build/outputs/apk/debug/*.apk
+          files: ${{ env.GRADLE_ROOT }}/app/build/outputs/apk/debug/*.apk
